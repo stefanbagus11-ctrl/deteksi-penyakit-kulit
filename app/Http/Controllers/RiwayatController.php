@@ -8,6 +8,6 @@ class RiwayatController extends Controller
 {
     public function index()
     {
-        return view('riwayat'); // Pastikan ada view 'riwayat.blade.php'
+        return view('riwayat');
     }
 }

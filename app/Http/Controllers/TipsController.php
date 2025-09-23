@@ -8,6 +8,6 @@ class TipsController extends Controller
 {
     public function index()
     {
-        return view('tips'); // Pastikan ada view 'tips.blade.php'
+        return view('tips');
     }
 }

@@ -8,6 +8,6 @@ class DeteksiController extends Controller
 {
     public function index()
     {
-        return view('deteksi'); // Pastikan ada view 'deteksi.blade.php'
+        return view('deteksi');
     }
 }
