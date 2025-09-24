@@ -28,23 +28,30 @@ Route::get('/dashboard', function () {
 })->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    // Rute Profil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // --- RUTE DETEKSI YANG DIPERBARUI ---
+    // Rute ini menangani pengiriman form upload gambar
+    Route::post('/deteksi', [DeteksiController::class, 'process'])->name('deteksi.process');
+    // Rute ini menampilkan halaman hasil setelah proses selesai
+    Route::get('/deteksi/hasil/{detection}', [DeteksiController::class, 'showResult'])->name('deteksi.hasil');
 });
 
+// Rute Logout
 Route::post('/logout', function () {
     Auth::logout();
     return redirect('/dashboard');
 })->name('logout');
 
+
+// Rute halaman publik
 Route::get('/deteksi', [DeteksiController::class, 'index'])->name('deteksi');
 Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat');
 Route::get('/tips', [TipsController::class, 'index'])->name('tips');
 
-Route::post('/deteksi', function () {
-    // logic upload & analisis AI nanti masuk sini
-})->name('deteksi.process');
-
 
 require __DIR__.'/auth.php';
+

@@ -50,7 +50,7 @@
     </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-sky-50">
-    <!-- Animated background elements (optional, for aesthetics) -->
+    <!-- Animated background elements -->
     <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
         <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-gradient-to-r from-blue-500/20 to-sky-600/20 rounded-full blur-3xl opacity-50"></div>
         <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-gradient-to-r from-cyan-400/20 to-blue-400/20 rounded-full blur-3xl opacity-50" style="animation: float 8s ease-in-out infinite 2s;"></div>
@@ -73,6 +73,14 @@
                 @csrf
                 <div class="bg-white/80 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-md p-6 lg:p-8">
 
+                    {{-- Menampilkan pesan error dari Controller --}}
+                    @if(session('error'))
+                        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg mb-6" role="alert">
+                            <p class="font-bold">Terjadi Kesalahan</p>
+                            <p>{{ session('error') }}</p>
+                        </div>
+                    @endif
+
                     <div id="upload-container">
                         <label for="image-upload" id="drag-area" class="drag-area flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100/50">
                             <div class="flex flex-col items-center justify-center pt-5 pb-6">
@@ -80,7 +88,7 @@
                                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"/>
                                 </svg>
                                 <p class="mb-2 text-sm text-gray-600"><span class="font-semibold">Klik untuk mengunggah</span> atau seret dan lepas</p>
-                                <p class="text-xs text-gray-500">PNG, JPG, atau JPEG (MAX. 5MB)</p>
+                                <p class="text-xs text-gray-500">PNG, JPG, atau JPEG (MAX. 2MB)</p>
                             </div>
                             <input id="image-upload" name="image" type="file" class="hidden" accept="image/png, image/jpeg, image/jpg" />
                         </label>
@@ -95,7 +103,7 @@
                     <div class="mt-6 text-center">
                         <button id="submit-btn" type="submit" class="hidden inline-flex items-center justify-center px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed">
                             <span id="button-text">Proses Deteksi</span>
-                            <svg id="loading-spinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <svg id="loading-spinner" class="hidden animate-spin ml-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
