@@ -59,7 +59,6 @@
             <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
                 <!-- Gambar Pengguna -->
                 <div class="text-center md:text-left">
-                    {{-- PERBAIKAN: Menggunakan sintaks object dan mengambil dari $result --}}
                     <img src="{{ Storage::url($result->image_path) }}" alt="Gambar yang dianalisis" class="w-full mx-auto max-w-sm object-cover rounded-2xl shadow-lg">
                 </div>
 
@@ -67,7 +66,6 @@
                 <div class="text-center md:text-left">
                     <p class="text-base text-gray-500 font-medium">Hasil Prediksi</p>
                     <h2 class="text-5xl font-extrabold bg-gradient-to-r from-blue-600 to-sky-600 bg-clip-text text-transparent mt-1">
-                        {{-- PERBAIKAN: Menggunakan sintaks object --}}
                         {{ $result->prediction }}
                     </h2>
 
@@ -76,12 +74,10 @@
                         <div class="flex items-center gap-4 mt-2">
                              <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
                                 @php
-                                    // PERBAIKAN: Menggunakan sintaks object
                                     $confidenceValue = (float) rtrim($result->confidence, '%');
                                 @endphp
                                 <div class="bg-blue-600 h-4 rounded-full" style="width: {{ $confidenceValue }}%"></div>
                             </div>
-                            {{-- PERBAIKAN: Menggunakan sintaks object --}}
                             <span class="text-xl font-bold text-blue-600 w-24 text-right">{{ $result->confidence }}</span>
                         </div>
                     </div>
@@ -91,6 +87,33 @@
                     </div>
                 </div>
             </div>
+
+            {{-- BAGIAN BARU: Detail dan Rekomendasi --}}
+            @if(isset($details))
+            <div class="mt-12 border-t border-gray-200/80 pt-8">
+                <p class="text-gray-700 text-lg leading-relaxed">{{ $details['short_description'] }}</p>
+
+                <div class="mt-8 space-y-6">
+                    <!-- Rekomendasi Utama -->
+                    <div>
+                        <h4 class="text-xl font-bold text-gray-800 mb-3 flex items-center">
+                            <svg class="w-6 h-6 mr-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                            Rekomendasi Perawatan
+                        </h4>
+                        <p class="text-gray-600 pl-9">{{ $details['main_recommendation'] }}</p>
+                    </div>
+
+                    <!-- Kapan Harus ke Dokter -->
+                    <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
+                        <h4 class="text-xl font-bold text-red-800 mb-2 flex items-center">
+                            <svg class="w-6 h-6 mr-3 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            Kapan Harus ke Dokter?
+                        </h4>
+                        <p class="text-red-700 pl-9">{{ $details['when_to_see_a_doctor'] }}</p>
+                    </div>
+                </div>
+            </div>
+            @endif
 
             <div class="mt-12 border-t border-gray-200/80 pt-8 flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4">
                 <a href="{{ route('riwayat') }}" class="w-full sm:w-auto px-6 py-3 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition-colors">
@@ -104,4 +127,3 @@
     </main>
 </body>
 </html>
-
