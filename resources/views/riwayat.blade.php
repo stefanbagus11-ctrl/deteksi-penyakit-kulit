@@ -39,8 +39,13 @@
         }
         .text-balance { text-wrap: balance; }
         .history-card {
-            opacity: 0;
             animation: slideUpItem 0.5s ease-out forwards;
+        }
+        #detailModal.hidden {
+            pointer-events: none;
+        }
+        #modalContent {
+            transition: all 0.3s ease-out;
         }
     </style>
 </head>
@@ -63,49 +68,23 @@
             </p>
         </div>
 
-        @php
-            // CATATAN: Ini adalah data dummy untuk keperluan tampilan.
-            // Blok ini hanya akan berjalan jika RiwayatController TIDAK mengirimkan variabel $riwayatData atau mengirim array KOSONG.
-            // Cara yang benar nantinya adalah menghapus blok ini dan mengambil data dari controller.
-            if (empty($riwayatData)) {
-                $riwayatData = [
-                    [
-                        'id' => 1,
-                        'penyakit' => 'Eczema',
-                        'akurasi' => '95.4%',
-                        'tanggal' => '24 September 2025',
-                        'gambar' => 'https://placehold.co/400x400/a8edea/333?text=Kulit+1'
-                    ],
-                    [
-                        'id' => 2,
-                        'penyakit' => 'Acne',
-                        'akurasi' => '88.7%',
-                        'tanggal' => '15 Agustus 2025',
-                        'gambar' => 'https://placehold.co/400x400/fed6e3/333?text=Kulit+2'
-                    ],
-                    [
-                        'id' => 3,
-                        'penyakit' => 'Psoriasis',
-                        'akurasi' => '92.1%',
-                        'tanggal' => '02 Juli 2025',
-                        'gambar' => 'https://placehold.co/400x400/e0c3fc/333?text=Kulit+3'
-                    ],
-                ];
-            }
-        @endphp
-
         <div class="space-y-6">
+            {{-- Loop ini sekarang HANYA akan menampilkan data yang dikirim dari RiwayatController --}}
             @forelse ($riwayatData as $index => $item)
-                <div class="history-card bg-white/80 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-sm p-5 flex items-center space-x-6 hover:shadow-lg hover:scale-[1.01] transition-all duration-300" style="animation-delay: {{ $index * 100 }}ms;">
+                <div class="history-card bg-white/80 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-sm p-5 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 hover:shadow-lg hover:scale-[1.01] transition-all duration-300" style="animation-delay: {{ $index * 100 }}ms;">
                     <img src="{{ $item['gambar'] }}" alt="Gambar Kulit {{ $item['id'] }}" class="w-24 h-24 md:w-32 md:h-32 object-cover rounded-xl flex-shrink-0">
-                    <div class="flex-grow">
+                    <div class="flex-grow text-center sm:text-left">
                         <p class="text-sm text-gray-500">{{ $item['tanggal'] }}</p>
                         <h3 class="text-xl md:text-2xl font-bold text-gray-800 mt-1">{{ $item['penyakit'] }}</h3>
                         <p class="text-md text-blue-600 font-semibold mt-1">Akurasi: {{ $item['akurasi'] }}</p>
                     </div>
-                    <a href="#" class="px-4 py-2 bg-blue-100 text-blue-700 font-semibold rounded-lg text-sm hover:bg-blue-200 transition-colors whitespace-nowrap">
+                    <button type="button" class="open-modal-btn px-4 py-2 bg-blue-100 text-blue-700 font-semibold rounded-lg text-sm hover:bg-blue-200 transition-colors whitespace-nowrap mt-4 sm:mt-0"
+                        data-penyakit="{{ $item['penyakit'] }}"
+                        data-akurasi="{{ $item['akurasi'] }}"
+                        data-tanggal="{{ $item['tanggal'] }}"
+                        data-gambar="{{ $item['gambar'] }}">
                         Lihat Detail
-                    </a>
+                    </button>
                 </div>
             @empty
                 <div class="text-center bg-white/80 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-sm p-12">
@@ -115,7 +94,7 @@
                     <h3 class="mt-2 text-lg font-medium text-gray-900">Tidak Ada Riwayat</h3>
                     <p class="mt-1 text-sm text-gray-500">Anda belum pernah melakukan deteksi kulit.</p>
                     <div class="mt-6">
-                        <a href="{{ route('deteksi') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        <a href="{{ route('deteksi') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700">
                             Mulai Deteksi Pertama Anda
                         </a>
                     </div>
@@ -124,6 +103,89 @@
         </div>
     </main>
 
+    <!-- Modal Structure (awalnya tersembunyi) -->
+    <div id="detailModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md m-4 transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-2xl font-bold text-gray-800" id="modalTitle">Detail Hasil</h3>
+                    <button id="closeModalBtn" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <img id="modalImage" src="" alt="Detail Gambar Kulit" class="w-full h-64 object-cover rounded-xl mb-4">
+                <div class="space-y-3">
+                    <div>
+                        <p class="text-sm text-gray-500">Tanggal Deteksi</p>
+                        <p class="font-semibold text-gray-800" id="modalDate"></p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Prediksi Penyakit</p>
+                        <p class="font-bold text-xl text-blue-600" id="modalPenyakit"></p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Tingkat Akurasi</p>
+                        <p class="font-semibold text-gray-800" id="modalAkurasi"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('detailModal');
+            const modalContent = document.getElementById('modalContent');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const openModalBtns = document.querySelectorAll('.open-modal-btn');
+
+            const modalTitle = document.getElementById('modalTitle');
+            const modalImage = document.getElementById('modalImage');
+            const modalDate = document.getElementById('modalDate');
+            const modalPenyakit = document.getElementById('modalPenyakit');
+            const modalAkurasi = document.getElementById('modalAkurasi');
+
+            const openModal = (data) => {
+                modalTitle.textContent = `Detail: ${data.penyakit}`;
+                modalImage.src = data.gambar;
+                modalImage.alt = `Gambar ${data.penyakit}`;
+                modalDate.textContent = data.tanggal;
+                modalPenyakit.textContent = data.penyakit;
+                modalAkurasi.textContent = data.akurasi;
+
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modalContent.classList.remove('scale-95', 'opacity-0');
+                }, 10);
+            };
+
+            const closeModal = () => {
+                modalContent.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            };
+
+            openModalBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const data = {
+                        penyakit: btn.dataset.penyakit,
+                        akurasi: btn.dataset.akurasi,
+                        tanggal: btn.dataset.tanggal,
+                        gambar: btn.dataset.gambar
+                    };
+                    openModal(data);
+                });
+            });
+
+            closeModalBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
 </body>
 </html>
 
